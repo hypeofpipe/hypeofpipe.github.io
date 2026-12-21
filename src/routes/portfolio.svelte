@@ -12,6 +12,11 @@
 		name="description"
 		content="Portfolio of Volodymyr Voleniuk, Senior Full-Stack Engineer specializing in AI/LLM Integration and Platform Engineering."
 	/>
+	<script>
+		try {
+			if (localStorage.getItem('next-site')) location.replace('/next/');
+		} catch (e) {}
+	</script>
 </svelte:head>
 
 <div class="bg-slate-950">
