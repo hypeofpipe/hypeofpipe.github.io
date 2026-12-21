@@ -11,7 +11,7 @@
 		"test": "vitest",
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
-		"deploy": "gh-pages -d build -t"
+		"deploy": "sh scripts/publish.sh"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-auto": "^3.3.1",
