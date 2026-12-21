@@ -7,7 +7,7 @@
 	<meta name="robots" content="noindex" />
 	<script>
 		try {
-			if (location.search.indexOf('off') > -1) {
+			if (new URLSearchParams(location.search).has('off')) {
 				localStorage.removeItem('next-site');
 				location.replace('/');
 			} else localStorage.setItem('next-site', '1');
