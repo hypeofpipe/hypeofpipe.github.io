@@ -7,13 +7,16 @@ remote=${PAGES_REMOTE:-origin}
 tmp=$(mktemp -d)
 trap 'git worktree remove --force "$tmp/wt" 2>/dev/null || true; rm -rf "$tmp"' EXIT
 
-tip=$(git ls-remote "$remote" refs/heads/gh-pages | cut -f1)
+rc=0; tip=$(git ls-remote --exit-code "$remote" refs/heads/gh-pages) || rc=$?
+[ "$rc" = 0 ] || [ "$rc" = 2 ] || { echo "cannot read $remote (ls-remote exit $rc)" >&2; exit 1; }
+tip=${tip%%[[:space:]]*}   # exit 2 = no gh-pages branch yet: empty tip, first publish
 echo "gh-pages tip before publish (last known good): ${tip:-none}"
-echo "${tip:-none}" > "$(git rev-parse --git-common-dir)/publish-last-tip"
+[ -z "$tip" ] || echo "$tip" > "$(git rev-parse --git-common-dir)/publish-last-tip"
 
 if [ "${1:-}" = "--rollback" ]; then
   [ -n "${2:-}" ] || { echo "usage: $0 [--rollback <tip>]" >&2; exit 2; }
   git fetch -q "$remote" gh-pages
+  git merge-base --is-ancestor "$2" FETCH_HEAD || { echo "$2 is not a gh-pages commit" >&2; exit 2; }
   mkdir "$tmp/out"
   git archive "$2" | tar -x -C "$tmp/out"   # exact tree of that commit
   msg="Rollback to $2"
